@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed partial class ConnectedWorld
 {
-    Transform visitor, vehicle, truckModel, tractorModel, gate;
+    Transform vehicle, truckModel, tractorModel, gate;
     bool usingTractor;
     Material village;
     readonly Dictionary<string,Mesh> meshes=new();
@@ -35,18 +35,14 @@ public sealed partial class ConnectedWorld
     void CreateWorld()
     {
         village=spawn.parent.Find("Tree").GetComponent<MeshRenderer>().sharedMaterial;
-        gate=spawn.parent.Find("Gate");
-        gate.GetComponent<Collider>().enabled=false;
-        visitor=Instantiate(spawn,new Vector3(2.65f,.09f,3.2f),Quaternion.identity);
-        visitor.name="Farm visitor";
-        visitor.localScale=Vector3.one*.44f;
-        visitor.gameObject.SetActive(true);
+        PrepareFarm();
+        RegisterTrees();
         MakeEffects();
         foreach(var p in data.plots)MakeField(p);
         foreach(var b in data.buildings)MakeStation(b);
         if(data.truck)truckModel=Model("Truck",Parking);
         if(data.tractor)tractorModel=Model("Tractor",new Vector3(5,.05f,-3));
-        if(data.expanded)Expansion();
+
     }
     void MakeField(FarmState.Plot p)
     {
@@ -84,11 +80,13 @@ public sealed partial class ConnectedWorld
             var collider=t.gameObject.AddComponent<BoxCollider>();
             if(b.kind==11){collider.size=new Vector3(.6f,2,.6f);collider.center=Vector3.up;}
         }
+        if(b.kind==11)
+        {
+            string id="planted/"+data.buildings.IndexOf(b);
+            orchard.RemoveAll(tree=>tree.id==id);
+            orchard.Add(new OrchardTree{trunk=t,id=id,fruit=true});
+        }
         stations[b]=t;
-    }
-    void Expansion()
-    {
-        for(int i=0;i<8;i++)Model("Fence",new Vector3(-27+i*2,0,13));
     }
     void MakeEffects()
     {
@@ -137,11 +135,11 @@ public sealed partial class ConnectedWorld
             if(b.jobs.Count>0 && b.jobs[0].end<=Now && Time.frameCount%4==0)
                 Burst(At(b)+Vector3.up*1.5f,1);
         }
-        gate.localRotation=Quaternion.Euler(0,Vector3.Distance(Feet,gate.position)<2.8f?85:0,0);
-        if(Vector3.Distance(Feet,visitor.position)<5)
+        if(data.orderPosted && !Blocked && Time.time>=nextSparkle)
         {
-            var facing=Feet-visitor.position;facing.y=0;
-            if(facing.sqrMagnitude>.001f)visitor.rotation=Quaternion.LookRotation(facing);
+            nextSparkle=Time.time+2;
+            Burst(visitor.position+Vector3.up*1.95f,1);
         }
     }
+    float nextSparkle;
 }

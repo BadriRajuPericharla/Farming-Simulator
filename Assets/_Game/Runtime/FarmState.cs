@@ -32,6 +32,45 @@ public sealed class FarmState
     public List<Plot> plots=new();
     public List<Building> buildings=new();
     public int[] stock = {10,5,0,0,0,0,0,0,0,0,0,0,0,0,0};
+    public int chapter, planted, wateredCount, cooked;
+    public static readonly string[] Goals = { "Plant two beds","Water a bed","First harvest","Meet Pip","Fresh produce","Open a workshop","Make a product","Buy a truck","Supply the shop","Expand the farm" };
+    public static readonly string[] Tips = {
+        "Walk through the garden gate on the left. Use the hand beside two empty beds.",
+        "Stand beside a growing plant and tap the watering can.",
+        "Wait for a crop to ripen. Use the hand to pick it.",
+        "Meet the customer at the farm road. Use the hand to serve their order.",
+        "Harvest six beds in total. Replant using your stored crops.",
+        "Open Farm, then Build. Place a feed mill, bakery or animal.",
+        "Visit the new station. Start a job and collect the finished goods.",
+        "Reach level 5 and buy a truck under Farm, Vehicles.",
+        "Load at the parking bay and drive north to the town shop.",
+        "Reach level 8. Save 300 coins, 3 deeds and 10 planks. Choose Expand land."
+    };
+    public static readonly int[] Targets = {2,1,1,1,6,1,1,1,1,1};
+    public int Progress => chapter switch {
+        0=>planted, 1=>wateredCount, 2 or 4=>harvested, 3=>sales,
+        5=>buildings.Exists(b=>Product(b.kind)>=0)?1:0, 6=>cooked,
+        7=>truck?1:0, 8=>deliveries, 9=>expanded?1:0, _=>0
+    };
+    public bool Ready => chapter>=0 && chapter<Goals.Length && Progress>=Targets[chapter];
+    public void RestoreCounters()
+    {
+        int growing=0, watered=0;
+        foreach(var plot in plots)
+        {
+            if(plot.seed<0)continue;
+            growing++;
+            if(plot.watered)watered++;
+        }
+        planted=Math.Max(planted,harvested+growing);
+        wateredCount=Math.Max(wateredCount,watered);
+    }
+    public bool Claim()
+    {
+        if(!Ready)return false;
+        coins+=25;xp+=10;chapter++;
+        return true;
+    }
     public int coins=100, xp, selected, harvested, sales, deliveries, deeds, boards, barn, silo;
     public bool expanded,truck,tractor,loaded,particles=true;
     public int cargoItem,cargoCount;
@@ -57,7 +96,7 @@ public sealed class FarmState
         {
             if(Level<CropLevel[selected])return "Seed locked";
             if(stock[selected]<1)return "Buy seeds at the shop";
-            stock[selected]--;
+            stock[selected]--;planted++;
             p.seed=selected;p.watered=false;p.ready=now+Seconds[selected];
             return "Planted "+Goods[selected];
         }
@@ -72,7 +111,7 @@ public sealed class FarmState
     public bool Water(Plot p,long now)
     {
         if(p.seed<0 || p.watered || p.Ripe(now))return false;
-        p.watered=true;
+        p.watered=true;wateredCount++;
         p.ready=now+(p.ready-now)/2;
         return true;
     }
@@ -127,10 +166,46 @@ public sealed class FarmState
         if(b.jobs.Count==0 || b.jobs[0].end>now)return "Not ready";
         if(Used(false)>=Capacity(false))return "Barn full";
         int id=b.jobs[0].product;
-        stock[id]++;b.jobs.RemoveAt(0);xp+=6;
+        stock[id]++;b.jobs.RemoveAt(0);cooked++;xp+=6;
         return "Collected "+Goods[id];
     }
-    public int Request(bool delivery) => delivery ? deliveries%Math.Min(Level,5) : sales%Math.Min(Level,4);
+    // The previous buyer walks home as the next one comes down the lane.
+    public float visitProgress;
+    public bool orderPosted;
+    public int requestedCrop;
+    public int apples;
+    [Serializable] public class TreePick { public string id; public long ready; }
+    public List<TreePick> picks=new();
+
+    public long TreeReady(string id)
+    {
+        if(picks!=null)foreach(var pick in picks)if(pick.id==id)return pick.ready;
+        return 0;
+    }
+    public bool Gather(string id,bool fruit,long now)
+    {
+        if(TreeReady(id)>now)return false;
+        picks??=new List<TreePick>();
+        picks.RemoveAll(p=>p.id==id);
+        picks.Add(new TreePick{id=id,ready=now+(fruit?180:300)});
+        if(fruit)apples+=3;else boards++;
+        xp+=2;
+        return true;
+    }
+    public bool SellApples()
+    {
+        if(apples<3)return false;
+        apples-=3;coins+=12;
+        return true;
+    }
+    public bool PostOrder()
+    {
+        if(orderPosted || visitProgress<1)return false;
+        requestedCrop=sales%Math.Min(Level,4);
+        orderPosted=true;
+        return true;
+    }
+    public int Request(bool delivery) => delivery ? deliveries%Math.Min(Level,5) : orderPosted ? requestedCrop : sales%Math.Min(Level,4);
     public int Quantity(bool delivery) => delivery ? 4 : 2;
     public string Sell(int item,int amount,int bonus=0)
     {
@@ -143,9 +218,11 @@ public sealed class FarmState
     }
     public string Visitor()
     {
+        if(!orderPosted || visitProgress<1)return "Wait for the visitor";
         int item=Request(false);
         if(stock[item]<2)return "Need 2 "+Goods[item];
         string result=Sell(item,2,7);sales++;
+        orderPosted=false;visitProgress=0;
         if(sales%2==0)deeds++;
         return result;
     }

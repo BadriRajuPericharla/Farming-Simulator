@@ -71,3 +71,7 @@ Pass time into daily rules and any time-based farming rules so tests can advance
 ## Mobile performance
 
 Record device, build configuration, frame times, memory and allocations on a representative Android phone. Compare the same route after each milestone, especially transitions and map views. Set budgets from measurements. Reuse materials, limit unnecessary per-frame work and profile before adding pooling or scene streaming.
+
+FarmGarden builds the runtime perimeter, gate, resident interactions and task panel for MainGame. FarmState owns the objective counters and grants rewards once per chapter. Old saves start the new objectives at chapter zero and keep their stored inventory and buildings.
+
+FarmResidents samples a town road route from saved visit progress and drives six rigid parts on each character. Re-export the three FBXs with village.py -- --residents in Blender background mode. FarmState locks the item at arrival, advances the rotation after payment and stores UTC tree deadlines. Static trees use farm coordinates as keys. Placed trees use the saved building index. Migrate those keys before rearranging the farm or deleting buildings. FarmGuide provides camera-relative bearings and road or garden waypoints.

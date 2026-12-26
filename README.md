@@ -34,3 +34,11 @@ The checked-in FBX works without external tools. To regenerate it from the saved
 bob eval ArtSource/Bob/Meadow.pipe --scene --out Logs/Meadow.glb
 blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python Tools/Blender/export_meadow.py
 ```
+
+Tap the task card below Farming Land for your current objective and to claim its reward. The customer on the right side of the road changes after each sale. Approach a resident and press E or tap the hand. The new perimeter, residents and live counters appear in Play Mode.
+
+### Finding your next action
+
+In MainGame, tap the dark banner above the farmer to choose a destination. Follow directions relative to the camera, then use the hand or E. Choose Current task to resume the introduction. If every bed is ripe during Water a bed, harvest one, plant again, then use the watering can on that bed.
+
+Choose Farm customer to track the meeting point. Wait for the visitor, approach, then use the hand and Serve. A successful sale sends the visitor home. Choose Pick apples or Gather planks to locate a ready tree. Collected supplies appear in Bag. Sell apples through the coin counter. Keep planks for expansion.

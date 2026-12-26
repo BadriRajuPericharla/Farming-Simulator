@@ -6,41 +6,21 @@ def limb(a,bp,r,q,c):
     o.rotation_euler=axis.to_track_quat('Z','Y').to_euler()
 
 def canopy(center,r,greens):
-    # Uneven interior masses with a fringe of folded, two-sided leaf sprays.
-    b.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=r)
-    o=add(b.context.object,greens[0],*center)
-    for v in o.data.vertices:
-        v.co*=rng.uniform(.79,1.2)
-        v.co.z*=.74
-    for face in o.data.polygons:
-        shadeIndex=1 if face.center.z>0 else 0
-        c=greens[shadeIndex]
-        if c not in palette:palette.append(c)
-        idx=palette.index(c)
-        for j in face.loop_indices:o.data.uv_layers.active.data[j].uv=((idx%8+.5)/8,(idx//8+.5)/8)
-    for level in range(3):
-        vs=[];fs=[]
-        for j in range(15):
-            a=j*2.4+level
-            radial=Vector((m.cos(a),m.sin(a),0))
-            right=Vector((-m.sin(a),m.cos(a),0))
-            start=radial*r*.69+Vector((0,0,r*(level-1)*.36))
-            tip=start+radial*r*rng.uniform(.36,.77)+Vector((0,0,r*(level-1)*.22))
-            mid=(start+tip)*.5
-            w=right*r*rng.uniform(.1,.23)
-            k=len(vs);vs.extend([start,mid+w,tip,mid-w,mid+Vector((0,0,.09))])
-            for p in range(4):
-                tri=(k+p,k+4,k+(p+1)%4)
-                fs.extend([tri,tri[::-1]])
-        mesh=b.data.meshes.new('Sprays');mesh.from_pydata(vs,[],fs)
-        o=b.data.objects.new('Sprays',mesh);b.context.collection.objects.link(o)
-        add(o,greens[level],*center)
-        for face in mesh.polygons:face.use_smooth=False
-
+    # Overlapping asymmetric lobes with darker undergrowth and sunlit tips.
+    for i in range(5):
+        a=2.4*i+center[2]
+        d=0 if i==0 else .64*r
+        size=r if i==0 else r*(.48+.065*i)
+        offset=Vector((d*m.cos(a),d*m.sin(a),r*(i-2)*.145))
+        b.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=size)
+        o=add(b.context.object,greens[0 if i<2 else 1 if i<4 else 2],*(Vector(center)+offset))
+        for v in o.data.vertices:
+            v.co*=1+.085*m.sin(6*v.co.x+3*v.co.y+i)*m.cos(4*v.co.z)
+            v.co.z*=.94
 for apple in (False,True):
     rng.seed(17 if apple else 82)
     bark='78452C'
-    greens=('285F35','498735','93C64A') if apple else ('275F47','488C48','84B950')
+    greens=('285F35','498735','77AB3B') if apple else ('275F47','488C48','699F4A')
     top=4.2 if apple else 5.55
     for i in range(6):
         a=i*m.pi/3
@@ -57,10 +37,10 @@ for apple in (False,True):
         limb((0,0,z),joint,.129,.081,bark)
         limb(joint,tip,.09,.025,bark)
         limb(joint,(tip[0]-.25,tip[1]+.29,tip[2]-.11),.07,.026,bark)
-        canopy(tip,rng.uniform(.79,1.06),greens)
+        canopy(tip,rng.uniform(.76,.97),greens)
         if apple and j<9:
             for dx in (-.25,.27):
-                ball('E43A1C',tip[0]+dx,tip[1],tip[2]-.68,.147,.147,.157)
+                ball('E43A1C',tip[0]+dx,tip[1],tip[2]-.97,.147,.147,.157)
     save('AppleTree' if apple else 'Tree')
 
 for crop in ['Wheat','Corn','Carrot','Tomato','Strawberry']:
@@ -126,4 +106,78 @@ for key,c in [('FeedMill',wood),('BakeryHut',tile),('Dairy',blue),('Stall',fern)
 post('D75439',0,0,1.58,1.13,3.16)
 for h in (.2,1.4,2.99):post(cream,0,0,h,1.17,.13)
 post(blue,0,0,3.61,1.31,.93,.07);save('Silo')
+# Each span has exactly one post at its start. Adjacent spans share the join.
+for z in (.36,.8):box('E5A555',1,0,z,1.96,.135,.155,.025)
+box('CB8844',0,0,.54,.21,.21,1.08,.035)
+box('F7BE70',0,0,1.08,.26,.26,.1,.03)
+save('Rail')
+for z in (.32,.82):box(wood,1,0,z,1.76,.12,.14,.03)
+for x in (.2,1.8):box(wood,x,0,.57,.12,.13,.67,.02)
+box(cream,1,-.09,.57,1.68,.065,.105,.015,-.29)
+save('SwingGate')
+
+def export_resident(name):
+    # Split the chunky character at its joints, preserving the atlas and metre scale.
+    torso = parts[8:10]
+    head = parts[10:]
+    if name in ('Pip','Mira'):
+        torso.append(head.pop())
+    groups = [('Body',torso,(0,0,.38)),('Head',head,(0,0,.76))]
+    for i,sign in enumerate((-1,1)):
+        groups.append(('Leg'+str(i),parts[4*i:4*i+2],(sign*.145,0,.355)))
+        groups.append(('Arm'+str(i),parts[4*i+2:4*i+4],(sign*.28,0,.68)))
+    assembled=[]
+    for key,items,pivot in groups:
+        b.ops.object.select_all(action='DESELECT')
+        for obj in items:obj.select_set(True)
+        b.context.view_layer.objects.active=items[0]
+        b.ops.object.join()
+        obj=b.context.object
+        obj.name=name+key
+        b.ops.object.transform_apply(location=True,rotation=True,scale=True)
+        obj.data.transform(__import__('mathutils').Matrix.Translation(-Vector(pivot)))
+        obj.location=pivot
+        obj.modifiers.new('Triangles','TRIANGULATE')
+        b.ops.object.modifier_apply(modifier='Triangles')
+        assembled.append(obj)
+    b.ops.object.select_all(action='DESELECT')
+    for obj in assembled:obj.select_set(True)
+    target=out.parent/'Resources'/'Homestead'/(name+'.fbx')
+    b.ops.export_scene.fbx(filepath=str(target),use_selection=True,bake_anim=False,bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL')
+    parts.clear()
+
+for name,skin,hair,shirt in [('Pip','F6B884','713921',aqua),('Mira','BB7148','352539','D65162'),('Otis','EEAB75','F3E4D6',ivy)]:
+    ink='323044'
+    for sign in (-1,1):
+        x=sign*.145
+        ball(shade,x,-.06,.105,.14,.19,.11)
+        ball(blue,x,0,.245,.134,.14,.18)
+        ball(shirt,sign*.298,0,.57,.108,.128,.17,-sign*.26)
+        ball(skin,sign*.336,-.045,.425,.091,.098,.105)
+    ball(shirt,0,0,.528,.325,.239,.33)
+    ball(cream if name!='Otis' else gold,0,-.043,.708,.29,.207,.081)
+    ball(hair,0,.056,1.101,.459,.403,.45)
+    ball(skin,0,-.052,1.032,.446,.4,.392)
+    for sign in (-1,1):
+        ball(skin,.421*sign,0,1,.078,.076,.105)
+        ball(ink,.148*sign,-.429,1.028,.039,.026,.065)
+        ball(cream,.148*sign-.009,-.455,1.052,.012,.009,.015)
+        ball('FF999A',.229*sign,-.389,.946,.059,.019,.028)
+        ball(hair,.149*sign,-.419,1.14,.067,.022,.019,sign*.12)
+        ball(hair,.253*sign,-.262,1.307,.207,.134,.105,-sign*.39)
+    ball(ink,0,-.432,.91,.058,.015,.023)
+    if name=='Pip':
+        post(cream,0,0,1.415,.431,.17)
+        for i in (-1,0,1):ball(cream,i*.252,0,1.558,.247,.382,.225)
+        box(cream,0,-.226,.477,.345,.06,.31)
+    elif name=='Mira':
+        for i in (-1,1):
+            ball(hair,i*.449,.11,1.244,.213,.2,.216)
+            ball(gold,i*.401,-.108,1.23,.081,.05,.081)
+        post(shirt,0,0,.425,.363,.21,.29)
+    else:
+        ball(ivy,0,0,1.389,.481,.439,.225)
+        ball(gold,0,-.34,1.334,.431,.23,.053)
+        for i in (-1,1):ball(hair,i*.071,-.458,.932,.09,.034,.041,i*.22)
+    export_resident(name)
 print('Palette',len(palette))

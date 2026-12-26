@@ -51,7 +51,7 @@ public sealed partial class ConnectedWorld
         Bind("CoinCounter",Shop);
         Bind("GemCounter",Materials);
         Bind("PlayerProfile",Materials);
-        Bind("QuestPreview",Orders);
+        Bind("QuestPreview",Tasks);
         Bind("OrderPreview",Orders);
         toast=Label(hud,"",0,-131,580,47,22,Color.white);
         var bg=Surface(hud,"Notice",dark,0,-131,590,48);
@@ -60,6 +60,7 @@ public sealed partial class ConnectedWorld
         bg.GetComponent<Image>().raycastTarget=false;
         toast=bg.GetComponentInChildren<Text>();
         popup=bg.gameObject;
+        CreateGuide();
     }
     GameObject popup;
     void Bind(string name,Action call)
@@ -121,6 +122,7 @@ public sealed partial class ConnectedWorld
     void Close()
     {
         if(curtain){curtain.SetActive(false);Destroy(curtain);}
+        waitingForOrder=false;
         modal=false;dragging=orbiting=false;knob.anchoredPosition=Vector2.zero;
         if(map || placing)ExitOverview();
     }
@@ -140,14 +142,14 @@ public sealed partial class ConnectedWorld
         float w=138*Mathf.Clamp01(data.Level==30?1:(data.xp%30)/30f);
         progress.sizeDelta=new Vector2(w,16);
         progress.anchoredPosition=new Vector2(w/2,0);
-        count.text="Harvests   "+data.harvested;
+        count.text=data.chapter<FarmState.Goals.Length?FarmState.Goals[data.chapter]:"Farm complete";
         orderLabel.text=data.loaded?"Go to the shop":"Orders  •  "+data.deliveries;
         Tick();
     }
 
     void Bag()
     {
-        Open("Your bag","Silo  "+data.Used(true)+" / "+data.Capacity(true)+"     •     Barn  "+data.Used(false)+" / "+data.Capacity(false));
+        Open("Your bag","Apples  "+data.apples+"    Planks  "+data.boards+"    Silo  "+data.Used(true)+" / "+data.Capacity(true)+"     •     Barn  "+data.Used(false)+" / "+data.Capacity(false));
         for(int i=0;i<data.stock.Length;i++)
             Label(panel,FarmState.Goods[i]+"   "+data.stock[i],(i%3-1)*221,89-i/3*56,212,51,23,Cocoa);
         cell=10;Option("Storage upgrades",Storage);Option("Sell goods",Shop,true);
@@ -217,6 +219,6 @@ public sealed partial class ConnectedWorld
         Option("Seeds",Seeds);Option("Storage",Storage);
         Option("Expand land",Expand);Option("Vehicles",Truck);
         Option("Customer orders",Orders,true);Option("Farm shop",Shop);
-        Option("Farm overview",()=>Overview(false));Option("World map",Map);
+        Option("Farm overview",()=>Overview(false));Option("World map",Map);Option("Tasks",Tasks,true);Option("Directions",Directions);
     }
 }

@@ -11,7 +11,8 @@ b.context.preferences.filepaths.save_version=0
 rng=random.Random(504)
 palette=[]
 parts=[]
-farm_only='--farm' in sys.argv
+residents_only='--residents' in sys.argv
+farm_only='--farm' in sys.argv or residents_only
 extras=False
 cream='FFF1C9'; wood='AD6034'; shade='663B35'; tile='D84B35'; coral='FF7850'; aqua='409CB1'
 glass='74CFE2'; gold='FFBC40'; stone='D8C6AC'; ivy='459A42'; lime='9BCD39'; fern='68B93C'; blue='4982B6'
@@ -56,7 +57,7 @@ def save(name):
     if extras:
         o.modifiers.new('Game triangles','TRIANGULATE')
         b.ops.object.modifier_apply(modifier='Game triangles')
-    if extras or not farm_only:
+    if (extras or not farm_only) and not residents_only:
         folder=out if not extras or name in ('Tree','AppleTree') else out.parent/'Resources'/'Homestead'
         folder.mkdir(parents=True,exist_ok=True)
         b.ops.export_scene.fbx(filepath=str(folder/(name+'.fbx')),use_selection=True,bake_anim=False,bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL')
@@ -170,6 +171,7 @@ extras=True
 source=Path(__file__).with_name('homestead.py')
 exec(compile(source.read_text(),str(source),'exec'))
 assert len(palette)<=64
+if residents_only: sys.exit(0)
 img=b.data.images.new('VillagePalette',64,64)
 pixels=[]
 for y in range(64):

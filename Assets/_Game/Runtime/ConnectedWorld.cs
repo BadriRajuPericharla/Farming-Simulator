@@ -41,6 +41,7 @@ public sealed partial class ConnectedWorld : MonoBehaviour
             {
                 var loaded=JsonUtility.FromJson<FarmState>(File.ReadAllText(path));
                 if(loaded?.stock?.Length!=FarmState.Goods.Length || loaded.plots==null || loaded.plots.Count<6 || loaded.buildings==null)continue;
+                loaded.RestoreCounters();
                 data=loaded;break;
             }
             catch(Exception e){Debug.LogWarning(e.Message);}
@@ -54,7 +55,7 @@ public sealed partial class ConnectedWorld : MonoBehaviour
         CreateWorld();
         CreateHud();
         Refresh();
-        Notify("Walk left to the gate   •   Tap the hand or press E");
+        Notify("Tap the top guide to choose a destination");
     }
     bool Save()
     {
@@ -114,7 +115,13 @@ public sealed partial class ConnectedWorld : MonoBehaviour
 
     public Vector3 ClampPosition(Vector3 position)
     {
-        position.z=Mathf.Clamp(position.z,-48,townStart+65);
+        position.z=Mathf.Clamp(position.z,data.expanded?-19.4f:-9.4f,townStart+65);
+        if(position.z<townStart)
+        {
+            float boundary=position.z>22?3.8f:data.expanded?29.8f:13.8f;
+            position.x=Mathf.Clamp(position.x,-boundary,boundary);
+            return position;
+        }
         float limit=Mathf.Lerp(46,31,Mathf.InverseLerp(townStart-10,townStart,position.z));
         position.x=Mathf.Clamp(position.x,-limit,limit);
         return position;
@@ -122,6 +129,8 @@ public sealed partial class ConnectedWorld : MonoBehaviour
     public void Follow()
     {
         if(!player)return;
+        UpdateGarden();
+        WalkResidents();
         bool town=Feet.z>=townStart;
         if(town!=inTown)
         {
@@ -174,11 +183,14 @@ public sealed partial class ConnectedWorld : MonoBehaviour
     {
         if(Blocked)return;
         if(driving){if(inTown && data.loaded)Delivery();else Ride(false);return;}
+        if((guideMode==2 || guideMode==3) && NearTree(out var guided)){CollectTree(guided);return;}
         var p=Nearest();
         if(p!=null){Tend(p);return;}
+        if(NearTree(out var tree)){CollectTree(tree);return;}
         var b=NearbyBuilding();
         if(b!=null){Production(b);return;}
-        if(Vector3.Distance(Feet,visitor.position)<3){Orders();return;}
+        int neighbour=NeighbourNear();
+        if(neighbour>=0){Talk(neighbour);return;}
         if(vehicle && Vector3.Distance(Feet,vehicle.position)<4){Truck();return;}
         if(inTown)Shop();
         else Notify("Move closer to a plot, animal or building");
@@ -214,8 +226,10 @@ public sealed partial class ConnectedWorld : MonoBehaviour
         if(driving)hint.text=usingTractor?"Tractor • hand to exit":"Drive to town";
         else if(p!=null)hint.text=p.seed<0?"Plant "+FarmState.Goods[data.selected]:p.Ripe(Now)?"Harvest "+FarmState.Goods[p.seed]:Remaining(p.ready)+(p.watered?"  watered":"  •  water");
         else if(b!=null)hint.text=FarmState.Structures[b.kind]+"  •  E";
-        else hint.text="Farm menu  •  Build";
+        else if(NeighbourNear()>=0)hint.text="Talk to "+neighbours[NeighbourNear()].name;
+        else hint.text=data.Ready?"Tap to claim reward":"Tap for tasks";
         if(popup && popup.activeSelf && Time.unscaledTime>toastUntil)popup.SetActive(false);
+        UpdateGuide();
         TickWorld();
     }
     string Remaining(long end)

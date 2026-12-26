@@ -29,3 +29,13 @@ The separate visual foundation is ready for review. In Unity 6000.7.0f1 on Windo
 These are Edit Mode visual checks. The stationary player, HUD controls and sample values do not implement gameplay. Verify safe areas, shadows, memory, frame times and pause/resume in an Android test build. Test truck clearance when vehicle dimensions and controls are agreed. The WorldMap plan is in ARCHITECTURE.md.
 
 Phase 1 is pending. Choose a reference phone and confirm the intended Android application ID before distributing builds. The current identifier is the URP template default. No Unity build or device test was performed during foundation setup.
+
+## MainGame playtest
+
+The starter chapter covers planting, watering, harvesting, a visitor order, a workshop, production, a truck, a shop delivery and land expansion. The reward for each step is claimed on the task card. The chapter ends at the first expansion. The complete campaign and daily activities remain open.
+
+The standalone FarmChecks harness passed 28 checks, including repeated claims and cargo payments. Unity Play Mode verified the task and order panels, restored planting credit, a blocked fence crossing and both directions through the garden gate using Tools > Farm > Check garden gate. Still test a full inventory, saving and reopening during growth, switching customers, placing near boundaries and driving to town. Keep mobile acceptance open until touch, resume and frame time are measured on Android.
+
+### Visitor and gathering checks
+
+All 39 standalone checks passed. In MainGame, observed Pip approach, idle and post a wheat order, verified the guide selector and saw the pending order restored after restart. Tools > Farm > Check visits and trees passed with temporary data for all three routes, payments, returns and both tree types. The check samples route positions. Android touch, performance, and routing around arbitrary user buildings remain unverified.

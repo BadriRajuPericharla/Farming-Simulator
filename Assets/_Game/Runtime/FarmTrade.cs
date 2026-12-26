@@ -41,6 +41,7 @@ public sealed partial class ConnectedWorld
         }
         if(b.kind==3)Option("List goods for visitors",()=>SellPage(0,true));
         if(b.kind==10)Option("Storage",Storage);
+        if(b.kind==11)Option("Find ripe apples",()=>GuideTo(2));
         Option("Move or rotate",()=>Build(b.kind,b));
         Option("All buildings",()=>Buildings(0));
     }
@@ -63,6 +64,7 @@ public sealed partial class ConnectedWorld
         }
         Option("Sell goods",()=>SellPage(0,false),true);
         Option("Vehicles",Truck);Option("Orders",Orders);
+        Option("Sell 3 apples • 12 coins",()=>{if(!data.SellApples()){Notify("Gather three apples first");return;}Shop();Commit("Sold apples • +12 coins");});
         if(data.stock[0]==0 && data.coins<7 && data.Used(true)<data.Capacity(true))
             Option("Free recovery wheat",()=>{data.stock[0]=1;Close();Commit("One starter wheat");},true);
     }
@@ -77,17 +79,36 @@ public sealed partial class ConnectedWorld
         }
         cell=10;Option("Shop",Shop);Option(page==0?"More goods":"Back",()=>SellPage(1-page,stall));
     }
+    bool waitingForOrder;
+    UnityEngine.UI.Text journeyLabel;
     void Orders()
     {
-        int item=data.Request(false);
-        Open("Customer orders","Visitors at the farm   •   "+data.sales+" served   •   "+data.deliveries+" deliveries");
-        Label(panel,"Visitor: 2 "+FarmState.Goods[item]+" for "+(2*FarmState.Prices[item]+7)+" coins\nDelivery: 4 "+FarmState.Goods[data.Request(true)]+" to the town shop",0,47,663,115,25,Cocoa);
-        cell=4;
-        Option("Serve visitor",()=>{
-            if(Vector3.Distance(Feet,visitor.position)>4){Notify("Meet the visitor by the farm path");return;}
-            var msg=data.Visitor();Orders();Commit(msg);
-            if(msg.StartsWith("+"))Burst(visitor.position,1);
-        },true);
+        if(!data.orderPosted)
+        {
+            Open("On the way",visitor.name+" will place an order on arrival.");
+            waitingForOrder=true;
+            journeyLabel=Label(panel,"Walking from town",0,46,664,116,24,Cocoa);
+            cell=4;
+            Option("Find meeting point",()=>GuideTo(1),true);
+        }
+        else
+        {
+            int item=data.requestedCrop;
+            Open(visitor.name+"   •   Farm order",Greetings[data.sales%3]);
+            Label(panel,"Bring 2 "+FarmState.Goods[item]+" for "+(2*FarmState.Prices[item]+7)+" coins\nIn your bag   "+data.stock[item]+" / 2",0,47,663,115,25,Cocoa);
+            cell=4;
+            Option("Serve "+visitor.name,()=>{
+                if(Vector3.Distance(Feet,MeetingPoint)>3){GuideTo(1);return;}
+                var customer=visitor;
+                int before=data.sales;
+                string message=data.Visitor();
+                if(before==data.sales){Notify(message+" • use Seeds or Shop");return;}
+                Close();guideMode=0;
+                Burst(customer.position,1);
+                Commit(customer.name+" heads home   •   "+message);
+            },true);
+            Option("Find "+visitor.name,()=>GuideTo(1));
+        }
         Option("Delivery truck",Truck);Option("Shop",Shop);Option("Map",Map);
     }
     void Truck()

@@ -28,7 +28,7 @@ public sealed partial class ConnectedWorld
         if(data.Level<FarmState.Unlock[id]){Notify("Unlocks at level "+FarmState.Unlock[id]);return;}
         if(existing==null && data.coins<FarmState.Cost[id]){Notify("Not enough coins");return;}
         Close();placing=true;kind=id;moving=existing;rotation=existing?.rotation??0;
-        candidate=existing==null?new Vector3(-12,.02f,2):At(existing);
+        candidate=existing==null?new Vector3(-6,.02f,-3):At(existing);
         if(existing!=null)stations[existing].gameObject.SetActive(false);
         ghost=id==14?art.Shape(PrimitiveType.Cube,"9F5E38",candidate,new Vector3(2,.14f,2)):
             Model(FarmState.Structures[id],candidate,id==1?.48f:1);
@@ -77,7 +77,7 @@ public sealed partial class ConnectedWorld
     bool Valid()
     {
         float x=candidate.x,z=candidate.z;
-        if(Mathf.Abs(x)> (data.expanded?27:18) || Mathf.Abs(z)>18 || Mathf.Abs(x)<4)return false;
+        if(Mathf.Abs(x)>(data.expanded?27:12) || z<(data.expanded?-18:-8) || z>18 || Mathf.Abs(x)<4)return false;
         if(x>0 && x<15 && z>=-4)return false;
         if(x<0 && x>=-9 && z>=0 && z<=10)return false;
         if(Vector3.Distance(Feet,candidate)<2.4f)return false;
@@ -111,7 +111,7 @@ public sealed partial class ConnectedWorld
     void Expand()
     {
         Open("West & east parcels","Level 8   •   300 coins   •   3 deeds   •   10 planks");
-        Label(panel,"You own "+data.coins+" coins, "+data.deeds+" deeds and "+data.boards+" planks.\nUnlock nine more metres on both sides of the farm.",0,25,643,140,23,Cocoa);
+        Label(panel,"You own "+data.coins+" coins, "+data.deeds+" deeds and "+data.boards+" planks.\nMove the fences out to open the west, east and south parcels.",0,25,643,140,23,Cocoa);
         cell=6;Option("Back",Farm);
         if(!data.expanded)Option("Unlock land",()=>{
             if(data.Level<8 || data.coins<300 || data.deeds<3 || data.boards<10){Notify("Requirements not met yet");return;}
@@ -170,4 +170,3 @@ public sealed partial class ConnectedWorld
         view.orthographic=false;map=placing=false;
     }
 }
-

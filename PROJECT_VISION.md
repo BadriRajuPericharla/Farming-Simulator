@@ -47,3 +47,7 @@ Examples illustrate the experience. They leave quantities, controls and progress
 ## Playable farm prototype
 
 Start with six beds, ten wheat, five corn and 100 coins. Harvested crops double as seed stock. Growth continues offline and watering shortens the wait. Walking up to a plot keeps the farmer involved, while overhead placement supports expansion. These starter values, unlock levels and timings are provisional for playtesting. The XP cap does not define the campaign ending.
+
+The playable introduction starts in a fenced yard with a garden and a road to town. Pip, Mira and Otis take turns placing orders. The first ten objectives teach the business loop through the first expansion. Names, rewards and chapter pacing are provisional.
+
+Residents now walk from town, post one request at the roadside, wait for fulfillment and return home. The next customer travels as the previous one leaves. The guidance banner tracks tasks or a selected destination. Farm trees are renewable sources of apples and planks. Visit durations, collection quantities and regrowth times are playtest values.
