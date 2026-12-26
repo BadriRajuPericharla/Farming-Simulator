@@ -1,0 +1,27 @@
+# Development roadmap
+
+Phase 0 is complete. All later phases are proposed and pending. Before each phase, discuss the relevant open questions in PROJECT_VISION.md. Work through one system at a time. Record the revision, test environment, steps, expected result and actual result. Fix failures and rerun affected checks before moving on.
+
+| Phase | Scope | Exit check |
+| --- | --- | --- |
+| 0. Foundation | Inspect project and tools, document plans, prepare folders | Check dependency declarations, Blender background execution and folder metadata. Confirm existing assets and settings are unchanged. |
+| 1. Android baseline | Open the template in the pinned editor, verify tool paths and build for a test phone | Clean compilation, successful install and launch, Mobile URP confirmed, pause/resume works and baseline performance recorded |
+| 2. Player | Test third-person movement, then camera and interaction with placeholders | Touch controls work together, collisions hold and input resets after interruption |
+| 3. Farm | Agree on starting resources and farming rules, then test planting, growth, harvest, storage and saving | Reach a first harvest from the agreed starting state. Verify stored quantities after restart. |
+| 4. Residents and town | Explore both environments, talk to NPCs and receive orders from visitors at the farm | A farm visitor's multi-product request retains its quantities and town address across travel and reload |
+| 5. Driving and delivery | Agree on controls, test truck driving, then loading, travel and delivery to homes and shops | Cargo survives travel. Invalid handovers preserve goods. Each completed delivery pays once across restart. |
+| 6. Business growth | Test land purchases, crop unlocks, equipment, facility upgrades and production capacity | Complete an order and reinvest on a phone. Verify visible farm changes, capacity, balances and ownership after reload. |
+| 7. Map | Switch between direct play and an isometric overview of both environments | Check unlocked and available areas before and after expansion. Verify input isolation, return to play and frame time. |
+| 8a. Quests | Main and side quests, rewards and level objectives | Verify a main quest advances progress, a side quest grants its reward and repeated events never duplicate credit |
+| 8b. Campaign | Agree on level requirements and ending, then introduce new crops, customers, larger orders and upgrades | Play through the agreed ending and verify a completed save can access an added test level |
+| 9. Daily goals | Define reset rules, then add challenges, streaks and claims | Simulate midnight, missed days, offline restart and repeated claims |
+| 10. Release | Tune assets, review identity and signing, profile and regression test | Verify fresh install and save upgrade on target devices, including sustained play and low-memory recovery |
+| 11. Future updates | Extend levels, features or locations as agreed | Load earlier saves and verify earned progress, prior completion and access to new content |
+
+## Art milestones
+
+After movement works and asset creation is authorized, test one Blender export in Unity. Verify scale, silhouette, pivot and material cost on the phone. Repeat with one rigged character before producing batches. Recheck performance as placeholders are replaced.
+
+## Next checkpoint
+
+Phase 1 is pending. Choose a reference phone and confirm the intended Android application ID before distributing builds. The current identifier is the URP template default. No Unity build or device test was performed during foundation setup.
