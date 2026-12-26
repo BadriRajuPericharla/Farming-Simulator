@@ -4,7 +4,7 @@ The target is a single-player Android game built with Unity LTS, URP and C#. The
 
 ## Inspected baseline
 
-Unity 6000.7.0f1 with C#, URP 17.7.0, Input System 6.7.0 and uGUI 2.7.0. The lockfile includes Test Framework 1.9.0. The main scene is `Assets/_Game/Scenes/MainGame.unity`. Both layouts share one camera and one landscape canvas. ConnectedWorld handles the road boundary, regional HUD and camera follow. MeadowDemo supplies the same player and starter crop loop as AppleMeadow.
+Unity 6000.7.0f1 with C#, URP 17.7.0, Input System 6.7.0 and uGUI 2.7.0. The lockfile includes Test Framework 1.9.0. The main scene is `Assets/_Game/Scenes/MainGame.unity`. Both layouts share one camera and one landscape canvas. ConnectedWorld handles the road boundary, regional HUD and camera follow. MeadowDemo supplies the player. AppleMeadow retains its separate demo loop. MainGame delegates to ConnectedWorld, split across FarmHud, FarmTrade, FarmPlacement and FarmVisuals. The map uses the same camera in orthographic mode. FarmState stores the inventory, plots, structures, cargo and UTC deadlines. Changes are written to homestead-v1.json in Application.persistentDataPath with a backup. Preserve goods and structure index order across saves until migrations exist.
 
 ## Visual scenes and future WorldMap
 

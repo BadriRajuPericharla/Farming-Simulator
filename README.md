@@ -2,7 +2,7 @@
 
 ## Main game
 
-Open **Assets/_Game/Scenes/MainGame.unity** and press Play. Walk straight ahead from the farm along the road to reach town. Use WASD, arrow keys or the lower-left joystick. Approach the gate on the left and press E or the hand button to plant and harvest. Other HUD actions are visual placeholders. The prototype resets when Play Mode ends.
+Open **Assets/_Game/Scenes/MainGame.unity** and press Play. Walk straight ahead from the farm along the road to reach town. Use WASD, arrow keys or the lower-left joystick. Approach the gate on the left and press E or the hand button to plant and harvest. Select crops with Seeds, check stock with Bag, and open Farm for construction and vehicles. Tap the coin counter for supplies, the pin for the map and the gear for effects and saving. Wheat takes two minutes. Water once to halve the remaining time. MainGame saves locally between sessions.
 
 MainGame is an independent snapshot of the two layouts. Edit it directly for changes to the playable world. The earlier scenes below are retained for comparison.
 

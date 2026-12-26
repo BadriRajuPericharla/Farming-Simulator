@@ -23,12 +23,7 @@ public sealed class MeadowDemo : MonoBehaviour
         var world = new GameObject("Apple Meadow").transform;
         art = new MeadowArt(lit, world);
         worldView=GetComponent<ConnectedWorld>();
-        if(worldView)
-        {
-            bed=worldView.plot.position;
-            BuildCrop();
-        }
-        else BuildFarm();
+        if(!worldView)BuildFarm();
         player = new GameObject("Sprout").AddComponent<CharacterController>();
         player.height = 1.65f;
         player.radius = .38f;
@@ -38,7 +33,7 @@ public sealed class MeadowDemo : MonoBehaviour
         model = new GameObject("Farmer").transform;
         model.SetParent(player.transform, false);
         model.localScale = Vector3.one * .52f;
-        if(worldView)model.rotation=worldView.spawn.rotation;
+        if(worldView)model.rotation=Quaternion.Euler(0,162,0);
         body = art.Part("Body", Vector3.zero, model);
         string[] names = { "LegA", "LegB", "ArmA", "ArmB" };
         for (int i=0; i<4; i++)
@@ -49,6 +44,7 @@ public sealed class MeadowDemo : MonoBehaviour
             art.Part(names[i], -joint.localPosition, joint);
             joints[i] = joint;
         }
+        if(worldView)worldView.Begin(player,model,art);
         var cam = GetComponent<Camera>();
         cam.fieldOfView = 49;
         cam.clearFlags = CameraClearFlags.SolidColor;
@@ -139,8 +135,8 @@ public sealed class MeadowDemo : MonoBehaviour
     {
         float dt=Time.deltaTime;
         stick=ReadMove();
-        Vector3 direction=new(stick.x,0,stick.y);
-        Vector3 target=player.transform.position+direction*(dt*4);
+        Vector3 direction=worldView ? worldView.Direction(stick) : new Vector3(stick.x,0,stick.y);
+        Vector3 target=player.transform.position+direction*(dt*(worldView?worldView.Speed:4));
         if(worldView) target=worldView.ClampPosition(target);
         else
         {
@@ -169,12 +165,13 @@ public sealed class MeadowDemo : MonoBehaviour
 
     void LateUpdate()
     {
-        if(worldView)worldView.Follow(player.transform.position,Nearby,planted,growth,harvested);
+        if(worldView)worldView.Follow();
         else transform.position=player.transform.position+new Vector3(0,5.1f,-7.4f);
     }
 
     void Interact()
     {
+        if(worldView){worldView.Interact();return;}
         if(!Nearby || reach>0 || (planted && growth<1)) return;
         Vector3 toBed = bed - player.transform.position;
         toBed.y = 0;
@@ -213,5 +210,6 @@ public sealed class MeadowDemo : MonoBehaviour
             Interact();
     }
 
+    public void Reach() => reach=1;
     void OnDestroy() => art?.Dispose();
 }

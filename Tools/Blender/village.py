@@ -1,5 +1,6 @@
 """Village kit, metres, Z up. Single UV colour atlas across every module."""
 import bpy as b, math as m, random
+import sys
 from pathlib import Path
 from mathutils import Vector
 root=Path(__file__).resolve().parents[2]
@@ -10,6 +11,8 @@ b.context.preferences.filepaths.save_version=0
 rng=random.Random(504)
 palette=[]
 parts=[]
+farm_only='--farm' in sys.argv
+extras=False
 cream='FFF1C9'; wood='AD6034'; shade='663B35'; tile='D84B35'; coral='FF7850'; aqua='409CB1'
 glass='74CFE2'; gold='FFBC40'; stone='D8C6AC'; ivy='459A42'; lime='9BCD39'; fern='68B93C'; blue='4982B6'
 def add(o,c,x,y,z):
@@ -33,9 +36,9 @@ def box(c,x,y,z,w,d,h,r=.055,t=0):
     b.ops.object.modifier_apply(modifier='Faces')
     o.rotation_euler.y=t
     return add(o,c,x,y,z)
-def ball(c,x,y,z,w,d,h):
+def ball(c,x,y,z,w,d,h,t=0):
     b.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8)
-    o=b.context.object;o.scale=(w,d,h)
+    o=b.context.object;o.scale=(w,d,h);o.rotation_euler.y=t
     return add(o,c,x,y,z)
 def post(c,x,y,z,r,h,top=None):
     b.ops.mesh.primitive_cone_add(vertices=20,radius1=r,radius2=r if top is None else top,depth=h)
@@ -50,7 +53,13 @@ def save(name):
     if len(parts)>1:b.ops.object.join()
     o=b.context.object;o.name=name;o.data.name=name
     b.ops.object.transform_apply(location=True,rotation=True,scale=True)
-    b.ops.export_scene.fbx(filepath=str(out/(name+'.fbx')),use_selection=True,bake_anim=False,bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL')
+    if extras:
+        o.modifiers.new('Game triangles','TRIANGULATE')
+        b.ops.object.modifier_apply(modifier='Game triangles')
+    if extras or not farm_only:
+        folder=out if not extras or name in ('Tree','AppleTree') else out.parent/'Resources'/'Homestead'
+        folder.mkdir(parents=True,exist_ok=True)
+        b.ops.export_scene.fbx(filepath=str(folder/(name+'.fbx')),use_selection=True,bake_anim=False,bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL')
     parts.clear()
 def window(x,y,z):
     box(wood,x,y,z,1.12,.18,1.26)
@@ -118,13 +127,13 @@ for name in ('Fence','Gate'):
     if name=='Gate':box(wood,0,-.07,.6,1.83,.12,.13,.04,.28)
     save(name)
 for name in ('Tree','AppleTree','Bush'):
+    if name!='Bush':
+        # Preserve the original atlas order for existing village meshes.
+        continue
     bush=name=='Bush'
-    if not bush:post(wood,0,0,1.42,.36,2.84,.16)
     for i in range(7):
         a=i*2.4;f=.47 if bush else 1
         ball((ivy,fern,fern,lime)[min(i//2,3)],m.sin(a)*(.92 if i<6 else 0)*f,m.cos(a)*(.87 if i<6 else 0)*f,(.42 if bush else 2.94)+i*.221*f,1.16*f,1.16*f,1.04*f)
-    if name=='AppleTree':
-        for i in range(9):ball(tile,1.79*m.sin(i*2.4),1.79*m.cos(i*2.4),3.1+.17*(i%4),.17,.17,.18)
     save(name)
 for i in range(3):ball(('928887','ADA3A0','C4BCAC')[i],i*.64-.58,0,.19,.63,.67,.49+i*.13)
 save('Rocks')
@@ -157,6 +166,9 @@ for x,z,r in [(-2,.1,1),(-1,.32,1.25),(0,.67,1.5),(1.5,.3,1.1),(2.4,.03,.81)]:
 save('Cloud')
 ball('EFC27A',0,0,0,.76,.49,.04)
 save('Dust')
+extras=True
+source=Path(__file__).with_name('homestead.py')
+exec(compile(source.read_text(),str(source),'exec'))
 assert len(palette)<=64
 img=b.data.images.new('VillagePalette',64,64)
 pixels=[]
@@ -170,4 +182,4 @@ tex=mat.node_tree.nodes.new('ShaderNodeTexImage');tex.image=img
 mat.node_tree.links.new(tex.outputs['Color'],mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
 for i,o in enumerate(sorted(b.context.scene.objects,key=lambda x:x.name)):
     o.location=(i%5*8,i//5*8,0);o.data.materials.append(mat)
-b.ops.wm.save_as_mainfile(filepath=str(root/'ArtSource/Blender/Village.blend'))
+b.ops.wm.save_as_mainfile(filepath=str(root/'ArtSource/Blender/Homestead.blend'))

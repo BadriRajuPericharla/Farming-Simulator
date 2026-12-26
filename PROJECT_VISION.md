@@ -43,3 +43,7 @@ Give every character consistent chubby proportions and smooth, playful movement.
 - What does each level require, how long is the campaign and how does it end?
 
 Examples illustrate the experience. They leave quantities, controls and progression rules open.
+
+## Playable farm prototype
+
+Start with six beds, ten wheat, five corn and 100 coins. Harvested crops double as seed stock. Growth continues offline and watering shortens the wait. Walking up to a plot keeps the farmer involved, while overhead placement supports expansion. These starter values, unlock levels and timings are provisional for playtesting. The XP cap does not define the campaign ending.

@@ -21,9 +21,9 @@ internal sealed class MeadowArt
         facing = parts["LegA"].GetComponent<MeshFilter>().sharedMesh.bounds.center.z < 0 ? 0 : 180;
     }
 
-    Material Paint(string hex)
+    public Material Paint(string hex)
     {
-        hex = hex.Split('.')[0];
+        if(hex.Contains('.'))hex = hex.Split('.')[0];
         if (palette.TryGetValue(hex, out var material)) return material;
         if (!ColorUtility.TryParseHtmlString("#" + hex, out var color))
             throw new System.ArgumentException("Missing palette colour " + hex);
