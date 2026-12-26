@@ -24,4 +24,8 @@ After movement works and asset creation is authorized, test one Blender export i
 
 ## Next checkpoint
 
+The separate visual foundation is ready for review. In Unity 6000.7.0f1 on Windows the editor builder imported 22 village FBXs, created 23 model prefabs including Sprout, and reopened FarmingLand and Town individually. Missing-script, mesh and sprite checks passed across 386 farm and 330 town transforms. Camera captures at 1280 by 720 and 1600 by 720 are in Previews. An initial additive lighting test overexposed both views. The final renders use isolated scenes.
+
+These are Edit Mode visual checks. The stationary player, HUD controls and sample values do not implement gameplay. Verify safe areas, shadows, memory, frame times and pause/resume in an Android test build. Test truck clearance when vehicle dimensions and controls are agreed. The WorldMap plan is in ARCHITECTURE.md.
+
 Phase 1 is pending. Choose a reference phone and confirm the intended Android application ID before distributing builds. The current identifier is the URP template default. No Unity build or device test was performed during foundation setup.

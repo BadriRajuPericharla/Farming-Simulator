@@ -6,6 +6,8 @@ In this single-player, Android-first 3D game, the player starts with a small pie
 
 ## Two playable places and one world map
 
+The farm and town are distinct regions in one continuous playable scene. Players can follow the road between them without a scene transition.
+
 - **Farm.** Grow and store produce, manage production, improve facilities and expand onto new land. Town residents come here to place orders.
 - **Town.** Explore streets, talk to residents and visit houses, shops and businesses. Customers receive deliveries at their homes or shops.
 - **Overhead map.** Switch from third-person play to an isometric management view showing both places, unlocked land, potential expansions and how the world has developed.

@@ -4,7 +4,13 @@ The target is a single-player Android game built with Unity LTS, URP and C#. The
 
 ## Inspected baseline
 
-Unity 6000.7.0f1 with C#, URP 17.7.0, Input System 6.7.0 and uGUI 2.7.0. The lockfile includes Test Framework 1.9.0. The enabled build scene is `Assets/Scenes/SampleScene.unity`. Template scripts live in TutorialInfo. There are no game systems yet.
+Unity 6000.7.0f1 with C#, URP 17.7.0, Input System 6.7.0 and uGUI 2.7.0. The lockfile includes Test Framework 1.9.0. The main scene is `Assets/_Game/Scenes/MainGame.unity`. Both layouts share one camera and one landscape canvas. ConnectedWorld handles the road boundary, regional HUD and camera follow. MeadowDemo supplies the same player and starter crop loop as AppleMeadow.
+
+## Visual scenes and future WorldMap
+
+FarmingLand and Town each own their geometry, lighting, camera and landscape HUD. Use their authored scene files for visual review. Empty transforms identify future facilities, meeting points and delivery stops. The HUD uses illustrative content only. Its safe-area root adapts to changes in screen dimensions.
+
+Plan WorldMap as a third independent scene with an orthographic camera tilted down over a miniature landscape. Put the farm to the west and town to the east, joined by a road and bridge. Reserve northern and southern branches for future regions. Use simplified landmark prefabs and region IDs. Keep full-size environments unloaded while the map is visible. Later, read owned parcels and unlocks from session data, and restore the previous scene and view on return. The DailyChallenge and Streak prefabs are available for the map sidebar. Travel, unlock rules and map actions remain undecided.
 
 Android selects Mobile quality and its Mobile_RPAsset. PC quality has its own URP asset. Graphics has no global pipeline fallback. Verify the active pipeline on device before considering changes. Android currently targets ARM64 with IL2CPP, minimum API 26 and automatic target API.
 
@@ -28,7 +34,7 @@ Keep editable sources in `ArtSource/Blender/` and automation in `Tools/Blender/`
 
 ## Proposed runtime boundaries
 
-Start with a scene entry point that wires references explicitly. Introduce a persistent session when travel requires it. Farm and Town own their scene objects. Store player progress in the session so unloading a scene releases its objects safely.
+Keep the farm and town under separate layout roots in MainGame. Walking between them keeps the same player and session alive. Preserve state independently before adding any future scene transitions.
 
 | Feature | Owns |
 | --- | --- |
